@@ -12,8 +12,8 @@ class Category extends Model
         'description',
     ];
 
-    public function products(): BelongsToMany
+    public function products()
     {
-        return $this->belongsToMany(Product::class, 'category_product', 'category_id', 'product_id');
+        return $this->hasMany(Product::class);
     }
 }

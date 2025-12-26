@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Product extends Model
 {
     protected $fillable = [
+        'category_id',
         'name',
         'description',
         'price',
@@ -20,9 +21,9 @@ class Product extends Model
         'price' => 'float',
     ];
 
-    public function categories(): BelongsToMany
+    public function category()
     {
-        return $this->belongsToMany(Category::class, 'category_product', 'product_id', 'category_id');
+        return $this->belongsTo(Category::class);
     }
 
     public function orderItems()
