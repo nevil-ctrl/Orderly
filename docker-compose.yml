@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    container_name: exam-lara-web
+    ports:
+      - "8082:80"
+    depends_on:
+      - database
+    networks:
+      - exam-network
+    platform: linux/amd64
+
+  database:
+    image: mysql:8.0
+    container_name: exam-lara-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: exam_lara
+    volumes:
+      - exam-lara-db:/var/lib/mysql
+    networks:
+      - exam-network
+    platform: linux/amd64
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: exam-lara-phpmyadmin
+    environment:
+      PMA_HOST: database
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8083:80"
+    depends_on:
+      - database
+    networks:
+      - exam-network
+
+networks:
+  exam-network:
+    driver: bridge
+
+volumes:
+  exam-lara-db:
