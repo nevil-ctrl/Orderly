@@ -9,3 +9,22 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Slider styles */
+.swiper-container, .swiper-wrapper, .swiper-slide {
+    height: 100%;
+}
+
+.swiper-slide {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+}
+
+/* Make header sit above slider */
+header {
+    z-index: 60;
+}
+
+/* Optional: hide default image broken icon */
+.swiper-slide img { display: none; }
