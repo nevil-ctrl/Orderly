@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seed demo menu (categories + products)
+        $this->call(\Database\Seeders\MenuSeeder::class);
     }
 }

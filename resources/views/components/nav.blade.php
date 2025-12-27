@@ -17,5 +17,12 @@
         <a href="/products" class="text-sm hover:text-gray-900">Меню</a>
 
         <a href="/contacts" class="text-sm text-white bg-red-500 px-4 py-2 rounded-full hover:bg-red-600 transition">Контакты</a>
+
+        <a href="{{ route('cart.index') }}" class="relative inline-flex items-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4"/>
+            </svg>
+            <span id="cart-count" class="ml-2 text-sm text-white">{{ array_sum(array_column(session('cart', []), 'qty')) ?: 0 }}</span>
+        </a>
     </div>
 </nav>

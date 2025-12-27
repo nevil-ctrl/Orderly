@@ -16,8 +16,11 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
+        $names = ['Пицца','Напитки','Салаты','Десерты','Закуски','Гарниры'];
+
         return [
-            //
+            'name' => $this->faker->unique()->randomElement($names),
+            'description' => $this->faker->sentence(6),
         ];
     }
 }

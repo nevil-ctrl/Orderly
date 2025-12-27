@@ -28,3 +28,33 @@ header {
 
 /* Optional: hide default image broken icon */
 .swiper-slide img { display: none; }
+
+/* Dark theme adjustments */
+body {
+    background-color: #0b0b0b;
+    color: #e6e6e6;
+    font-family: var(--font-sans);
+}
+
+.header-light, header, nav {
+    background: transparent !important;
+}
+
+.recipe-card {
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 12px;
+    color: #e6e6e6;
+}
+
+.recipe-card h4, .recipe-card h3 {
+    color: #fff;
+}
+
+/* Buttons */
+.bg-red-500 {
+    background-color: #e02424 !important;
+}
+.bg-red-600:hover {
+    background-color: #c71b1b !important;
+}
