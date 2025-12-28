@@ -16,7 +16,14 @@
         <a href="/about" class="text-sm hover:text-gray-900">О нас</a>
         <a href="/products" class="text-sm hover:text-gray-900">Меню</a>
 
-        <a href="/contacts" class="text-sm text-white bg-red-500 px-4 py-2 rounded-full hover:bg-red-600 transition">Контакты</a>
+        @auth
+            <a href="#" class="text-sm text-white bg-gray-500 px-4 py-2 rounded-full hover:bg-gray-600 transition">Профиль</a>
+            <a href="{{ route('reservations.create') }}" class="text-sm text-white bg-red-500 px-4 py-2 rounded-full hover:bg-red-600 transition">Забронировать стол</a>
+        @else
+            <a href="{{ route('auth.login') }}" class="text-sm text-white bg-red-500 px-4 py-2 rounded-full hover:bg-red-600 transition">Войти</a>
+        @endauth
+
+        <a href="/contacts" class="text-sm hover:text-gray-900">Контакты</a>
 
         <a href="{{ route('cart.index') }}" class="relative inline-flex items-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

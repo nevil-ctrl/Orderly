@@ -11,7 +11,11 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $categories = \App\Models\Category::with(['products' => function($query) {
+            $query->where('is_active', true)->orderBy('name');
+        }])->get();
+
+        return view('products.index', compact('categories'));
     }
 
     /**

@@ -9,8 +9,12 @@ Route::get('/', function () {
     return view('home', compact('categories', 'products'));
 });
 
-Route::post('/auth/send-otp', [\App\Http\Controllers\Auth\OtpController::class, 'send']);
-Route::post('/auth/verify-otp', [\App\Http\Controllers\Auth\OtpController::class, 'verify']);
+Route::get('/login', function () {
+    return redirect()->route('auth.login');
+});
+Route::get('/auth/login', [\App\Http\Controllers\Auth\OtpController::class, 'showLoginForm'])->name('auth.login');
+Route::post('/auth/send-otp', [\App\Http\Controllers\Auth\OtpController::class, 'send'])->name('auth.send-otp');
+Route::post('/auth/verify-otp', [\App\Http\Controllers\Auth\OtpController::class, 'verify'])->name('auth.verify-otp');
 
 // Простые маршруты для продуктов (frontend)
 Route::resource('products', \App\Http\Controllers\ProductController::class)->only(['index', 'show', 'create', 'store']);
@@ -20,3 +24,9 @@ Route::get('cart', [\App\Http\Controllers\CartController::class, 'index'])->name
 Route::post('cart', [\App\Http\Controllers\CartController::class, 'store'])->name('cart.store');
 Route::patch('cart/{id}', [\App\Http\Controllers\CartController::class, 'update'])->name('cart.update');
 Route::delete('cart/{id}', [\App\Http\Controllers\CartController::class, 'destroy'])->name('cart.destroy');
+
+// Reservation routes
+Route::middleware('auth')->group(function () {
+    Route::get('reservations/create', [\App\Http\Controllers\ReservationController::class, 'create'])->name('reservations.create');
+    Route::post('reservations', [\App\Http\Controllers\ReservationController::class, 'store'])->name('reservations.store');
+});

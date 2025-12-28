@@ -51,13 +51,23 @@
                     <span class="font-semibold">Меню</span>
                 </a>
 
-                <a href="/contacts" class="inline-flex items-center gap-3 bg-white text-gray-800
-                    px-6 py-3 rounded-full hover:bg-gray-100 transition-all duration-300 shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5v14" />
-                    </svg>
-                    <span class="font-semibold">Забронировать стол</span>
-                </a>
+                @auth
+                    <a href="{{ route('reservations.create') }}" class="inline-flex items-center gap-3 bg-white text-gray-800
+                        px-6 py-3 rounded-full hover:bg-gray-100 transition-all duration-300 shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5v14" />
+                        </svg>
+                        <span class="font-semibold">Забронировать стол</span>
+                    </a>
+                @else
+                    <a href="{{ route('auth.login') }}" class="inline-flex items-center gap-3 bg-white text-gray-800
+                        px-6 py-3 rounded-full hover:bg-gray-100 transition-all duration-300 shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                        </svg>
+                        <span class="font-semibold">Войти</span>
+                    </a>
+                @endauth
             </div>
 
             <a href="/products" class="mt-6 text-white/80 hover:text-white text-lg underline decoration-dotted underline-offset-4 transition-colors">
@@ -75,68 +85,126 @@
         <div class="max-w-6xl mx-auto px-4">
             <h3 class="text-2xl font-bold mb-6">Популярные блюда</h3>
 
-            <div x-data="{
-                    selected: 'all',
-                    products: (function(){ let ps = @json($products); ps.forEach(p => { p.weight = Math.floor(150 + Math.random()*350); p.rating = (Math.random()*2+3).toFixed(1); }); return ps; })(),
-                    addToCart(product) {
-                        fetch('{{ route('cart.store') }}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                            },
-                            body: JSON.stringify({ product_id: product.id, qty: 1 })
-                        }).then(r => r.json()).then(data => {
-                            if (data.success) {
-                                const el = document.getElementById('cart-count');
-                                if (el) el.innerText = data.totalQty;
-                                // simple toast
-                                const t = document.createElement('div');
-                                t.innerText = product.name + ' добавлен в корзину';
-                                t.className = 'fixed right-6 bottom-6 bg-green-600 text-white px-4 py-2 rounded shadow';
-                                document.body.appendChild(t);
-                                setTimeout(() => t.remove(), 2200);
-                            }
-                        });
-                    }
-                }">
-
-                <div class="flex gap-2 mb-6 overflow-auto">
-                    <button @click="selected='all'" :class="selected==='all' ? 'bg-red-500 text-white' : 'bg-transparent text-gray-300'" class="px-4 py-2 rounded-full border border-gray-700">Все</button>
-                    @foreach($categories as $cat)
-                        <button @click="selected='cat-{{ $cat->id }}'" :class="selected==='cat-{{ $cat->id }}' ? 'bg-red-500 text-white' : 'bg-transparent text-gray-300'" class="px-4 py-2 rounded-full border border-gray-700">{{ $cat->name }} <span class="ml-2 text-gray-500">({{ $cat->products_count }})</span></button>
-                    @endforeach
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <template x-for="p in products.filter(prod => (selected==='all' ? prod.is_active : prod.category_id == parseInt(selected.replace('cat-','')) ))" :key="p.id">
-                        <div class="recipe-card p-4 flex flex-col items-start bg-[#111] border border-gray-800 text-gray-200">
-                            <div class="w-full h-40 overflow-hidden rounded-xl mb-4">
-                                <img :src="p.image" :alt="p.name" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300">
-                            </div>
-
-                            <div class="flex items-center justify-between w-full mb-2">
-                                <h4 class="font-bold text-lg" x-text="p.name"></h4>
-                                <div class="text-sm text-gray-400" x-text="p.weight + ' г'"></div>
-                            </div>
-
-                            <p class="text-gray-300 text-sm mb-3" x-text="p.description"></p>
-
-                            <div class="flex items-center justify-between w-full mt-auto">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-gray-200 font-bold text-lg" x-text="(Number(p.price)).toLocaleString('ru-RU', {minimumFractionDigits: 0}) + ' ₽'"></span>
-                                    <span class="text-yellow-400 text-sm ml-2" x-text="p.rating + ' ★'"></span>
-                                </div>
-
-                                <div class="flex items-center gap-2">
-                                    <button @click="addToCart(p)" class="px-3 py-2 rounded-full bg-red-500 text-white hover:bg-red-600 transition">В корзину</button>
-                                    <a :href="'/products/' + p.id" class="px-3 py-2 rounded-full border border-gray-700 text-gray-200 hover:bg-gray-800 transition">Подробнее</a>
-                                </div>
-                            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="products-grid">
+                @foreach($products as $index => $product)
+                    <div class="recipe-card p-4 flex flex-col items-start bg-[#111] border border-gray-800 text-gray-200 h-full {{ $index >= 4 ? 'hidden' : '' }}" data-index="{{ $index }}">
+                        <div class="w-full h-40 overflow-hidden rounded-xl mb-4">
+                            <img src="{{ asset($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300">
                         </div>
-                    </template>
-                </div>
+
+                        <h4 class="font-bold text-lg mb-2">{{ $product->name }}</h4>
+
+                        <p class="text-gray-300 text-sm mb-4">{{ $product->description }}</p>
+
+                        <div class="flex items-center justify-between w-full mt-auto">
+                            <span class="text-gray-200 font-bold text-lg">{{ number_format($product->price, 0, ',', ' ') }} ₽</span>
+
+                            <button onclick="addToCart({{ $product->id }}, '{{ $product->name }}')" class="px-4 py-2 rounded-full bg-red-500 text-white hover:bg-red-600 transition font-medium">
+                                В корзину
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
             </div>
+
+            @if($products->count() > 4)
+                <div class="text-center mt-8">
+                    <button id="load-more-btn" class="px-6 py-3 rounded-full bg-red-500 text-white hover:bg-red-600 transition font-medium">
+                        Показать еще
+                    </button>
+                </div>
+            @endif
         </div>
     </section>
+
+    <script>
+        function addToCart(productId, productName) {
+            // Disable button temporarily
+            const button = event.target;
+            const originalText = button.innerText;
+            button.innerText = 'Добавление...';
+            button.disabled = true;
+
+            fetch('{{ route('cart.store') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ product_id: productId, qty: 1 })
+            })
+            .then(r => {
+                if (!r.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return r.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Update cart count
+                    const el = document.getElementById('cart-count');
+                    if (el) el.innerText = data.totalQty;
+
+                    // Show success notification
+                    showNotification(productName + ' добавлен в корзину', 'success');
+                } else {
+                    showNotification('Ошибка добавления в корзину', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Ошибка сети. Попробуйте еще раз.', 'error');
+            })
+            .finally(() => {
+                // Re-enable button
+                button.innerText = originalText;
+                button.disabled = false;
+            });
+        }
+
+        function showNotification(message, type = 'success') {
+            // Remove existing notifications
+            const existing = document.querySelectorAll('.cart-notification');
+            existing.forEach(el => el.remove());
+
+            // Create new notification
+            const notification = document.createElement('div');
+            notification.className = `cart-notification fixed right-6 bottom-6 px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-x-full`;
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="flex-shrink-0">
+                        ${type === 'success'
+                            ? '<svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+                            : '<svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>'
+                        }
+                    </div>
+                    <p class="text-sm font-medium ${type === 'success' ? 'text-green-800' : 'text-red-800'}">${message}</p>
+                </div>
+            `;
+
+            // Set background color based on type
+            if (type === 'success') {
+                notification.classList.add('bg-green-50', 'border', 'border-green-200');
+            } else {
+                notification.classList.add('bg-red-50', 'border', 'border-red-200');
+            }
+
+            document.body.appendChild(notification);
+
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
 @endsection

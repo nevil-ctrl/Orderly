@@ -6,3 +6,32 @@
 - Добавлены сидеры и фабрики `MenuSeeder`, `CategoryFactory`, `ProductFactory` для наполнения демонстрационных данных
 - Для качественных изображений используйте WebP или JPEG размером от 800×600 (для карточек) и 1600×900 (для hero)
 - Запуск сидеров: `php artisan db:seed --class=MenuSeeder` (или `php artisan migrate --seed` на пустой БД)
+
+## 📱 Настройка SMS для OTP
+
+Для отправки реальных SMS с кодами подтверждения настройте один из сервисов:
+
+### Twilio
+1. Зарегистрируйтесь на [Twilio](https://www.twilio.com/)
+2. Получите SID, Token и номер телефона
+3. Добавьте в `.env`:
+```
+TWILIO_SID=your_twilio_sid
+TWILIO_TOKEN=your_twilio_token
+TWILIO_FROM=+1234567890
+```
+4. Установите SDK: `composer require twilio/sdk`
+5. Раскомментируйте код Twilio в `OtpController::sendSms()`
+
+### SMS.ru
+1. Зарегистрируйтесь на [SMS.ru](https://sms.ru/)
+2. Получите API ключ
+3. Добавьте в `.env`:
+```
+SMS_RU_API_KEY=your_sms_ru_api_key
+```
+4. Раскомментируйте код SMS.ru в `OtpController::sendSms()`
+
+### Тестирование
+- Пока коды логируются в `storage/logs/laravel.log`
+- Для тестирования используйте реальные номера телефонов
