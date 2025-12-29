@@ -1,10 +1,18 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', 'Вход')
 
 @section('content')
-<section class="py-12 bg-gray-50">
+<section class="py-12 bg-gray-50 min-h-screen">
     <div class="max-w-md mx-auto px-4">
+        <div class="mb-6">
+            <a href="{{ route('home') }}" class="inline-flex items-center text-gray-600 hover:text-gray-900 transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Назад на главную
+            </a>
+        </div>
         <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">Вход по email</h1>
 
         @if($errors->any())
@@ -79,11 +87,21 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .then(response => {
             console.log('Response status:', response.status);
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.message || 'Ошибка отправки кода');
+                });
+            }
             return response.json();
         })
         .then(data => {
             console.log('Data:', data);
             if (data.status === 'ok') {
+                // Показываем код для отладки, если он есть
+                if (data.debug_code) {
+                    alert('Код подтверждения для разработки: ' + data.debug_code + '\n\n(В продакшене код будет отправлен на email)');
+                    console.log('Debug OTP code:', data.debug_code);
+                }
                 phoneStep.classList.add('hidden');
                 otpStep.classList.remove('hidden');
                 document.getElementById('otp-code').focus();
@@ -109,17 +127,24 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             body: JSON.stringify({ email: currentEmail, code: code })
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.message || 'Ошибка проверки кода');
+                });
+            }
+            return response.json();
+        })
         .then(data => {
             if (data.status === 'ok') {
-                window.location.href = '{{ route("reservations.create") }}';
+                window.location.href = '{{ route("profile.show") }}';
             } else {
                 alert(data.message || 'Неверный код');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Произошла ошибка');
+            alert('Произошла ошибка: ' + error.message);
         });
     });
 

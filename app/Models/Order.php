@@ -10,12 +10,15 @@ class Order extends Model
 {
     protected $fillable = [
         'user_id',
+        'type',
         'status',
-        'total_price',
+        'total',
+        'address',
+        'phone',
     ];
 
     protected $casts = [
-        'total_price' => 'float',
+        'total' => 'integer',
     ];
 
     public function user(): BelongsTo

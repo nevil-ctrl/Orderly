@@ -19,7 +19,6 @@ class Reservation extends Model
 
     protected $casts = [
         'date' => 'date',
-        'time' => 'datetime:H:i',
         'guests' => 'integer',
     ];
 

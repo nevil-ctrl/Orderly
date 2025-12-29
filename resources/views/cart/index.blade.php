@@ -53,7 +53,7 @@
 
                     <div class="mt-6 flex items-center justify-between">
                         <div class="text-lg">Итого: <strong>{{ number_format($totalPrice, 0, ',', ' ') }} ₽</strong></div>
-                        <a href="/checkout" class="px-4 py-2 bg-red-500 text-white rounded">Оформить заказ</a>
+                        <a href="{{ route('checkout.index') }}" class="px-4 py-2 bg-red-500 text-white rounded">Оформить заказ</a>
                     </div>
                 @endif
             </div>
