@@ -18,7 +18,6 @@ Route::get('/auth/login', [\App\Http\Controllers\Auth\OtpController::class, 'sho
 Route::post('/auth/send-otp', [\App\Http\Controllers\Auth\OtpController::class, 'send'])->name('auth.send-otp');
 Route::post('/auth/verify-otp', [\App\Http\Controllers\Auth\OtpController::class, 'verify'])->name('auth.verify-otp');
 
-// Простые маршруты для продуктов (frontend)
 Route::resource('products', \App\Http\Controllers\ProductController::class)->only(['index', 'show', 'create', 'store']);
 
 // Cart routes
@@ -30,6 +29,7 @@ Route::delete('cart/{id}', [\App\Http\Controllers\CartController::class, 'destro
 // Profile route
 Route::middleware('auth')->group(function () {
     Route::get('profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
+    Route::patch('profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     
     // Checkout routes
     Route::get('checkout', [\App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index');
@@ -51,7 +51,3 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 });
 
-// Temporary route for recipes.create
-Route::get('/recipes/create', function () {
-    return redirect()->route('products.create');
-})->name('recipes.create');
